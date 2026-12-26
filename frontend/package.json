@@ -40,6 +40,6 @@
 		"@codemirror/view": "6.44.5",
 		"@fontsource/roboto": "6.0.0",
 		"codemirror": "6.0.2",
-		"js-yaml": "4.3.2"
+		"js-yaml": "4.3.3"
 	}
 }
