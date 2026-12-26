@@ -42,6 +42,7 @@ func (il *List) Populate(namespaces ...string) *List {
 			List(context.Background(), metav1.ListOptions{})
 		if err != nil {
 			il.err = err
+			continue
 		}
 		il.items = append(il.items, apps.Items...)
 	}

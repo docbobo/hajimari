@@ -88,8 +88,7 @@ func getKubeApps() []models.AppGroup {
 
 	crdApps, err := crdAppsList.Populate(namespaces...).Get()
 	if err != nil {
-		logger.Error("An error occurred while looking for hajimari Custom Resource apps", err)
-		return nil
+		logger.Error("An error occurred while looking for hajimari Custom Resource apps: ", err)
 	}
 
 	// Merge together

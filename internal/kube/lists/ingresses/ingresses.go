@@ -35,6 +35,7 @@ func (il *List) Populate(namespaces ...string) *List {
 		ingresses, err := il.kubeClient.NetworkingV1().Ingresses(namespace).List(context.Background(), metav1.ListOptions{})
 		if err != nil {
 			il.err = err
+			continue
 		}
 		il.items = append(il.items, ingresses.Items...)
 	}
