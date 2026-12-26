@@ -1,11 +1,24 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
-import type { UserConfig } from 'vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
 
-const config: UserConfig = {
-	plugins: [sveltekit()],
-	resolve: {
-		conditions: ['svelte']
-	}
-};
-
-export default config;
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			adapter: adapter({
+				pages: 'build',
+				assets: 'build',
+				fallback: 'index.html',
+				precompress: false
+			}),
+			preprocess: vitePreprocess(),
+			onwarn: (warning, handler) => {
+				if (warning.code.startsWith('a11y-')) {
+					return;
+				}
+				handler(warning);
+			}
+		})
+	]
+});

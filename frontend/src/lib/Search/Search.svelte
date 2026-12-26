@@ -1,89 +1,99 @@
 <script lang="ts">
-    import { appQuery } from "$lib/stores.js";
+    import { appQuery } from "#lib/stores.ts";
     import Icon from "@iconify/svelte";
 
-    export let providers = [
-        {
-            name: "Google",
-            token: "g",
-            icon: "simple-icons:google",
-            searchUrl: "https://www.google.com/search?q={query}",
-            url: "https://www.google.com",
-        },
-        {
-            name: "DuckDuckGo",
-            token: "d",
-            icon: "simple-icons:duckduckgo",
-            searchUrl: "https://duckduckgo.com/?q={query}",
-            url: "https://duckduckgo.com",
-        },
-        {
-            name: "IMDB",
-            token: "i",
-            icon: "simple-icons:imdb",
-            searchUrl: "https://www.imdb.com/find?q={query}",
-            url: "https://www.imdb.com",
-        },
-        {
-            name: "Reddit",
-            token: "r",
-            icon: "simple-icons:reddit",
-            searchUrl: "https://www.reddit.com/search?q={query}",
-            url: "https://www.reddit.com",
-        },
-        {
-            name: "YouTube",
-            token: "y",
-            icon: "simple-icons:youtube",
-            searchUrl: "https://www.youtube.com/results?search_query={query}",
-            url: "https://www.youtube.com",
-        },
-        {
-            name: "Spotify",
-            token: "s",
-            icon: "simple-icons:spotify",
-            searchUrl: "hhttps://open.spotify.com/search/{query}",
-            url: "https://open.spotify.com",
-        },
-        {
-            name: "ABC",
-            token: "a",
-            icon: "mdi:test-tube",
-            url: "https://example.com",
-        }
-    ];
+    type Provider = {
+        name: string;
+        token: string;
+        icon: string;
+        searchUrl?: string;
+        url: string;
+    };
 
-    export let defaultProvider = "Google";
+    let {
+        providers = [
+            {
+                name: "Google",
+                token: "g",
+                icon: "simple-icons:google",
+                searchUrl: "https://www.google.com/search?q={query}",
+                url: "https://www.google.com",
+            },
+            {
+                name: "DuckDuckGo",
+                token: "d",
+                icon: "simple-icons:duckduckgo",
+                searchUrl: "https://duckduckgo.com/?q={query}",
+                url: "https://duckduckgo.com",
+            },
+            {
+                name: "IMDB",
+                token: "i",
+                icon: "simple-icons:imdb",
+                searchUrl: "https://www.imdb.com/find?q={query}",
+                url: "https://www.imdb.com",
+            },
+            {
+                name: "Reddit",
+                token: "r",
+                icon: "simple-icons:reddit",
+                searchUrl: "https://www.reddit.com/search?q={query}",
+                url: "https://www.reddit.com",
+            },
+            {
+                name: "YouTube",
+                token: "y",
+                icon: "simple-icons:youtube",
+                searchUrl: "https://www.youtube.com/results?search_query={query}",
+                url: "https://www.youtube.com",
+            },
+            {
+                name: "Spotify",
+                token: "s",
+                icon: "simple-icons:spotify",
+                searchUrl: "hhttps://open.spotify.com/search/{query}",
+                url: "https://open.spotify.com",
+            },
+            {
+                name: "ABC",
+                token: "a",
+                icon: "mdi:test-tube",
+                url: "https://example.com",
+            }
+        ] as Provider[],
+        defaultProvider = "Google"
+    }: { providers?: Provider[]; defaultProvider?: string } = $props();
 
-    let query = "";
-    let defaultProviderRecord = providers.find(
-        (provider) => provider.name === defaultProvider
+    let query = $state("");
+    const defaultProviderRecord = $derived(
+        providers.find((provider) => provider.name === defaultProvider)
     );
-    let icon = defaultProviderRecord?.icon;
 
-    $: {
+    const appQueryValue = $derived.by(() => {
+        let matches = query.match(/\/(.*)/);
+        return matches ? matches[1] : "";
+    });
+
+    $effect(() => {
+        appQuery.set(appQueryValue);
+    });
+
+    const icon = $derived.by(() => {
         let matches = query.match(/\/(.*)/);
         if (matches) {
-            $appQuery = matches[1];
-            icon = "mdi:apps";
-        } else {
-            $appQuery = "";
-            icon = defaultProviderRecord?.icon;
+            return "mdi:apps";
         }
-    }
-
-    $: {
-        let matches = query.match(/@(\w+)\s?(.*)/);
-        if (matches) {
-            let token = matches[1];
+        let tokenMatches = query.match(/@(\w+)\s?(.*)/);
+        if (tokenMatches) {
             let provider = providers.find(
-                (provider) => provider.token === token
+                (provider) => provider.token === tokenMatches[1]
             );
             if (provider) {
-                icon = provider.icon;
+                return provider.icon;
             }
         }
-    }
+        return defaultProviderRecord?.icon ?? "mdi:application";
+    });
 
     const handleSubmit = () => {
         query = query.replaceAll("+", "%2B");
@@ -141,16 +151,16 @@
 </script>
 
 <section id="search">
-    <form on:submit|preventDefault={handleSubmit}>
-        <!-- svelte-ignore a11y-autofocus -->
+    <form onsubmit={(event) => { event.preventDefault(); handleSubmit(); }}>
         <Icon {icon}/>
+        <!-- svelte-ignore a11y_autofocus -->
         <input
             bind:value={query}
             type="text"
             id="keywords"
             size="50"
             spellcheck="false"
-            autofocus={true}
+            autofocus
         />
     </form>
 </section>

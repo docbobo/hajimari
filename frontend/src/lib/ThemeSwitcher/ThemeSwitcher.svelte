@@ -1,20 +1,27 @@
 <script lang="ts">
-    import { createEventDispatcher, onMount } from "svelte";
-    import { themes } from "$lib/stores";
+    import { onMount } from "svelte";
+    import { themes } from "#lib/stores.ts";
 
     import Icon from "@iconify/svelte";
     import yaml from "js-yaml";
 
-    export let settings: Record<string, unknown>;
-    export let showHelp: boolean;
+    let {
+        settings,
+        showHelp,
+        onUpdateEditor
+    }: {
+        settings: any;
+        showHelp?: boolean;
+        onUpdateEditor?: (value: string) => void;
+    } = $props();
 
-    $: darkMode =
-        window.matchMedia &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    const dispatch = createEventDispatcher();
+    let darkMode = $state(false);
 
     onMount(() => {
+        darkMode =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+
         const setValue = (property: string, value: string) => {
             if (value) {
                 document.documentElement.style.setProperty(
@@ -37,7 +44,7 @@
 
         for (let i = 0; i < dataThemeButtons.length; i++) {
             dataThemeButtons[i].addEventListener("click", () => {
-                const theme: string = dataThemeButtons[i].dataset.theme;
+                const theme: string = (dataThemeButtons[i] as HTMLElement).dataset.theme!;
 
                 if (darkMode) {
                     settings.darkTheme = theme;
@@ -53,7 +60,7 @@
                     "color-text-acc": themeData?.accentColor as string,
                 });
 
-                dispatch("updateEditor", yaml.dump(settings));
+                onUpdateEditor?.(yaml.dump(settings));
             });
         }
     });
@@ -62,9 +69,8 @@
     <span class="help">Setting theme for <b>{darkMode ? 'dark' : 'light'}</b> mode. Active mode will be chosen based on the browser's preference</span>
 {/if}
 <button
-    class="theme-mode"
-    class:dark={darkMode}
-    on:click={() => (darkMode = !darkMode)}
+    class={darkMode ? "theme-mode dark" : "theme-mode"}
+    onclick={() => (darkMode = !darkMode)}
     ><Icon icon="mdi:theme-light-dark" inline /> {darkMode ? 'dark' : 'light'}</button
 >
 <div class="theme-selector">

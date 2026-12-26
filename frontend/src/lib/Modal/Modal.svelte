@@ -1,30 +1,40 @@
 <script lang="ts">
-    import { createEventDispatcher, onDestroy, onMount } from "svelte";
+    import { onMount } from "svelte";
 
-    import { page } from "$app/stores";
-    import { portal } from "svelte-portal";
+    import type { Attachment } from "svelte/attachments";
+    import { page } from "$app/state";
     import Icon from "@iconify/svelte";
 
-    import { api } from "$lib/api";
-    import CodeMirror from "$lib/CodeMirror/CodeMirror.svelte";
+    import { api } from "#lib/api.ts";
+    import CodeMirror from "#lib/CodeMirror/CodeMirror.svelte";
     import yaml from "js-yaml";
     import { scale, slide } from "svelte/transition";
-    import ThemeSwitcher from "$lib/ThemeSwitcher/ThemeSwitcher.svelte";
+    import ThemeSwitcher from "#lib/ThemeSwitcher/ThemeSwitcher.svelte";
 
-    export let settings = {};
+    let {
+        settings = {},
+        onclose
+    }: {
+        settings?: any;
+        onclose?: () => void;
+    } = $props();
 
-    const slug = $page.params.slug;
-
-    let theme: string = "dracula";
-    let editor: CodeMirror;
-    let showHelp: boolean;
+    const slug = $derived(page.params.slug);
+    let editor: any = $state();
+    let showHelp = $state(false);
 
     onMount(async () => {
-        await editor.set(yaml.dump(settings), "yaml");
+        await editor?.set(yaml.dump(settings), "yaml");
     });
 
-    const dispatch = createEventDispatcher();
-    const close = () => dispatch("close");
+    const close = () => onclose?.();
+
+    const portal: Attachment = (node) => {
+        document.body.appendChild(node);
+        return () => {
+            node.remove();
+        };
+    };
 
     const handleKeydown = (e: KeyboardEvent) => {
         if (e.key === "Escape") {
@@ -62,15 +72,29 @@
     }
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} />
 
-<div class="modal-background" on:click={close} use:portal={"body"} hidden />
+<div
+    class="modal-background"
+    role="button"
+    tabindex="0"
+    aria-label="Close modal"
+    onclick={close}
+    onkeydown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            close();
+        }
+    }}
+    {@attach portal}
+    hidden
+></div>
 
 <div
     class="modal"
     role="dialog"
     aria-modal="true"
-    use:portal={"body"}
+    {@attach portal}
     hidden
     transition:slide
 >
@@ -81,7 +105,7 @@
                 href="#close"
                 title="Close"
                 class="modal-close"
-                on:click|preventDefault={close}
+                onclick={(event) => { event.preventDefault(); close(); }}
             >
                 <Icon icon="mdi:close" />
             </a>
@@ -89,7 +113,7 @@
                 href="#help"
                 title="Help"
                 class="modal-help"
-                on:click|preventDefault={help}
+                onclick={(event) => { event.preventDefault(); help(); }}
             >
                 <Icon icon="mdi:help-circle-outline" />
             </a>
@@ -101,35 +125,43 @@
             <h2>Search</h2>
             <span class="help">The default provider can be changed using <pre>defaultSearchProvider</pre> in the configuration</span>
             <table>
-                <tr>
-                    <th>Provider</th>
-                    <th>Token</th>
-                </tr>
-                <tr>
-                    <td><Icon icon="mdi:apps" inline /> Apps</td>
-                    <td>/</td>
-                </tr>
-                {#each settings.searchProviders as provider}
+                <thead>
                     <tr>
-                        <td
-                            ><a
-                                href={provider.url}
-                                target="_blank"
-                                rel="external noopener noreferrer"
-                                ><Icon icon={provider.icon} inline />
-                                {provider.name}</a
-                            ></td
-                        >
-                        <td>@{provider.token}</td>
+                        <th>Provider</th>
+                        <th>Token</th>
                     </tr>
-                {/each}
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><Icon icon="mdi:apps" inline /> Apps</td>
+                        <td>/</td>
+                    </tr>
+                    {#each settings.searchProviders as provider}
+                        <tr>
+                            <td
+                                ><a
+                                    href={provider.url}
+                                    target="_blank"
+                                    rel="external noopener noreferrer"
+                                    ><Icon icon={provider.icon} inline />
+                                    {provider.name}</a
+                                ></td
+                            >
+                            <td>@{provider.token}</td>
+                        </tr>
+                    {/each}
+                </tbody>
             </table>
         </section>
     {/if}
     
     <section id="themes">
         <h2>Themes</h2>
-        <ThemeSwitcher bind:settings on:updateEditor={handleUpdateEditor} {showHelp} />
+        <ThemeSwitcher
+            {settings}
+            {showHelp}
+            onUpdateEditor={handleUpdateEditor}
+        />
     </section>
 
     <section id="config">
@@ -141,7 +173,7 @@
             >
         {/if}
         <div class="editor">
-            <CodeMirror bind:this={editor} {theme} />
+            <CodeMirror bind:this={editor} theme="dracula" />
         </div>
     </section>
 
@@ -162,7 +194,7 @@
             rel="external noopener noreferrer"><Icon icon="mdi:material-design" /></a
         >
         <button
-            on:click={handleSave}
+            onclick={handleSave}
             type="button"
             id="save-config"
             class="save-button">Save</button

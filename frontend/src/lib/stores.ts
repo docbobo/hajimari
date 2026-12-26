@@ -1,16 +1,24 @@
 import { writable, derived } from 'svelte/store';
 
+type AppEntry = { name: string; [key: string]: any };
+type AppGroup = { apps?: AppEntry[]; [key: string]: any };
+
 export const appQuery = writable('');
-export const apps = writable([]);
+export const apps = writable<AppGroup[]>([]);
 export const filteredApps = derived(
     [appQuery, apps],
-    ([$appQuery, $apps]) => $apps.reduce((r, o) => {
-        if (o.apps) {
-            var apps = o.apps.filter(a => a.name.toLowerCase().includes($appQuery))
-            if (apps.length) r.push(Object.assign({}, o, apps.length && { apps }))
-        }
-        return r;
-    }, [])
+    ([$appQuery, $apps]: [string, AppGroup[]]) =>
+        $apps.reduce((r: AppGroup[], o) => {
+            if (o.apps) {
+                const filtered = o.apps.filter((a) =>
+                    a.name.toLowerCase().includes($appQuery)
+                );
+                if (filtered.length) {
+                    r.push(Object.assign({}, o, { apps: filtered }));
+                }
+            }
+            return r;
+        }, [])
 );
 export const themes = writable([
     {

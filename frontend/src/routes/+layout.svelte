@@ -1,9 +1,11 @@
 <script lang="ts">
+	import type { Snippet } from "svelte";
 	import "../app.css";
 	import { fade } from "svelte/transition";
 	import { onMount } from "svelte";
 
-	let visible = false;
+	let { children }: { children: Snippet } = $props();
+	let visible = $state(false);
 
 	onMount(() => {
 		visible = true;
@@ -12,7 +14,7 @@
 
 {#if visible}
 	<main id="container" transition:fade>
-		<slot />
+		{@render children()}
 	</main>
 {/if}
 

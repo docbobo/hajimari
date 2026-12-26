@@ -2,13 +2,23 @@
     import { fade } from "svelte/transition";
     import AppGroup from "./AppGroup.svelte";
 
-    export let apps: any;
-    export let showGroups: boolean;
-    export let defaultIcon: string = "mdi:application";
-    export let showUrl: boolean = true;
-    export let showInfo: boolean = true;
-    export let showStatus: boolean = true;
-    export let targetBlank: boolean = false;
+    let {
+        apps,
+        showGroups,
+        defaultIcon = "mdi:application",
+        showUrl = true,
+        showInfo = true,
+        showStatus = true,
+        targetBlank = false
+    }: {
+        apps: any;
+        showGroups: boolean;
+        defaultIcon?: string;
+        showUrl?: boolean;
+        showInfo?: boolean;
+        showStatus?: boolean;
+        targetBlank?: boolean;
+    } = $props();
 </script>
 
 <div class="apps">
@@ -16,7 +26,7 @@
     {#if apps.length === 0}
         <p>No apps here...yet</p>
     {:else}
-        <div class="apps_loop" class:grouped={showGroups}>
+        <div class={showGroups ? "apps_loop grouped" : "apps_loop"}>
             {#each apps as group}
                 {#if showGroups}
                     <div class="links_item" in:fade={{ duration: 300 }}>

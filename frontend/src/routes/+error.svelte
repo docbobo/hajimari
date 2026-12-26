@@ -1,6 +1,6 @@
 <script>
-    import { page } from '$app/stores';
-    import { dev } from '$app/environment';
+    import { page } from '$app/state';
+    import { dev } from '$app/env';
     import Icon from "@iconify/svelte";
     // we don't want to use <svelte:window bind:online> here,
     // because we only care about the online state when
@@ -9,7 +9,7 @@
   </script>
 
 <svelte:head>
-	<title>{$page.status}</title>
+	<title>{page.status}</title>
 </svelte:head>
 
 {#if online}
@@ -20,16 +20,16 @@
             <a href="/"><Icon icon="mdi:home" inline />Home</a>
         </nav>
 
-        {#if $page.error.message}
-            <p class="error">{$page.status}: {$page.error.message}</p>
+        {#if page.error?.message}
+            <p class="error">{page.status}: {page.error.message}</p>
         {:else}
-            <p class="error">Encountered a {$page.status} error</p>
+            <p class="error">Encountered a {page.status} error</p>
         {/if}
 
-        {#if dev && $page.error.stack}
-            <pre>{$page.error.stack}</pre>
+        {#if dev && page.error && 'stack' in page.error && page.error.stack}
+            <pre>{page.error.stack}</pre>
         {:else}
-            {#if $page.status >= 500}
+            {#if page.status >= 500}
                 <p>Please try reloading the page.</p>
             {/if}
 

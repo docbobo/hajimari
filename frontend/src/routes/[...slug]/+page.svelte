@@ -1,25 +1,36 @@
 <script lang="ts">
 	import Icon from "@iconify/svelte";
 
-	import Modal from "$lib/Modal/Modal.svelte";
-	import Search from "$lib/Search/Search.svelte";
-	import Greeting from "$lib/Greeting/Greeting.svelte";
-	import AppList from "$lib/AppList/index.svelte";
-	import BookmarkList from "$lib/BookmarkList/index.svelte";
-	import { apps, filteredApps, themes } from "$lib/stores";
+	import Modal from "#lib/Modal/Modal.svelte";
+	import Search from "#lib/Search/Search.svelte";
+	import Greeting from "#lib/Greeting/Greeting.svelte";
+	import AppList from "#lib/AppList/index.svelte";
+	import BookmarkList from "#lib/BookmarkList/index.svelte";
+	import { apps, filteredApps, themes } from "#lib/stores.ts";
 	import type { PageData } from "./$types";
 	import { onMount } from "svelte";
 
-	export let data: PageData;
-	$apps = data.apps;
+	let { data }: { data: PageData } = $props();
 
-	let showModal = false;
+	let showModal = $state(false);
+	let darkMode = $state(true);
 
-	$: darkMode = true;
+	$effect(() => {
+		apps.set(data.apps);
+	});
 
-	if (data.startpage.customThemes) {
-		$themes.push(...(data.startpage.customThemes as Array<any>));
-	}
+	$effect(() => {
+		if (data.startpage.customThemes) {
+			themes.update((current) => {
+				const incoming = data.startpage.customThemes as Array<any>;
+				const existing = new Set(current.map((theme) => theme.name));
+				return [
+					...current,
+					...incoming.filter((theme) => !existing.has(theme.name))
+				];
+			});
+		}
+	});
 
 	onMount(() => {
 		darkMode =
@@ -53,7 +64,10 @@
 			restoreTheme = data.startpage.lightTheme as string;
 		}
 
-		let themeData = $themes.find((t) => t.name === restoreTheme);
+		let themeData = [
+			...$themes,
+			...(data.startpage.customThemes ?? [])
+		].find((t) => t.name === restoreTheme);
 
 		setTheme({
 			"color-background": themeData?.backgroundColor as string,
@@ -68,7 +82,7 @@
 </svelte:head>
 
 {#if showModal}
-	<Modal settings={data.startpage} on:close={() => (showModal = false)} />
+	<Modal settings={data.startpage} onclose={() => (showModal = false)} />
 {/if}
 
 {#if data.startpage.showSearch}
@@ -112,7 +126,7 @@
 {/if}
 
 <div id="modal_init">
-	<a href="#modal" on:click|preventDefault={() => (showModal = true)}>
+	<a href="#modal" onclick={(event) => { event.preventDefault(); showModal = true; }}>
 		<Icon icon="mdi:xbox-controller-menu" />
 	</a>
 </div>

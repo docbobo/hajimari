@@ -3,12 +3,21 @@
     import { flip } from "svelte/animate";
     import Icon from "@iconify/svelte";
 
-    export let group: any;
-    export let defaultIcon: string = "mdi:application";
-    export let showUrl: boolean = true;
-    export let showInfo: boolean = true;
-    export let showStatus: boolean = true;
-    export let targetBlank: boolean = false;
+    let {
+        group,
+        defaultIcon = "mdi:application",
+        showUrl = true,
+        showInfo = true,
+        showStatus = true,
+        targetBlank = false
+    }: {
+        group: any;
+        defaultIcon?: string;
+        showUrl?: boolean;
+        showInfo?: boolean;
+        showStatus?: boolean;
+        targetBlank?: boolean;
+    } = $props();
 </script>
 
 {#each group.apps || [] as app (app.name)}

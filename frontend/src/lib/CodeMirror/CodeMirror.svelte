@@ -2,14 +2,21 @@
 	import { onDestroy, onMount } from "svelte";
 	import type { CodeMirrorInstance } from "./codemirror";
 
-	export let readonly: boolean = false;
-	export let lineNumbers: boolean = true;
-	export let tab: boolean = true;
-	export let theme: string = "dracula";
+	let {
+		readonly = false,
+		lineNumbers = true,
+		tab = true,
+		theme = "dracula"
+	}: {
+		readonly?: boolean;
+		lineNumbers?: boolean;
+		tab?: boolean;
+		theme?: string;
+	} = $props();
 
-	let container: HTMLDivElement | null = null;
-	let code = "";
-	let mode = "yaml";
+	let container: HTMLDivElement | null = $state(null);
+	let code = $state("");
+	let mode = $state("yaml");
 	let editor: CodeMirrorInstance | null = null;
 	let destroyed = false;
 
@@ -74,7 +81,7 @@
 	});
 </script>
 
-<div class="codemirror-container" bind:this={container} />
+<div class="codemirror-container" bind:this={container}></div>
 
 <style>
 	.codemirror-container {

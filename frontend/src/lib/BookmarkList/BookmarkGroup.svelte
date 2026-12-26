@@ -1,7 +1,6 @@
-<script type="ts">
+<script lang="ts">
     import Icon from "@iconify/svelte";
-    export let bookmarkGroup;
-    export let targetBlank: boolean;
+    let { bookmarkGroup, targetBlank }: { bookmarkGroup: any; targetBlank?: boolean } = $props();
 </script>
 
 <div class="links_item">

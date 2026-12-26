@@ -1,10 +1,17 @@
 <script lang="ts">
     import BookmarkGroup from "./BookmarkGroup.svelte";
 
-    export let header: string = "Bookmarks";
-    export let bookmarks: [];
-    export let showGroups: boolean;
-    export let targetBlank: boolean;
+    let {
+        header = "Bookmarks",
+        bookmarks = [],
+        showGroups = false,
+        targetBlank = false
+    }: {
+        header?: string;
+        bookmarks?: any[];
+        showGroups?: boolean;
+        targetBlank?: boolean;
+    } = $props();
 </script>
 
 {#if bookmarks.length === 0}
@@ -43,7 +50,7 @@
     .links_item {
         line-height: 1.5rem;
         margin-bottom: 2em;
-        webkit-font-smoothing: antialiased;
+        -webkit-font-smoothing: antialiased;
     }
 
     .links_item h4 {

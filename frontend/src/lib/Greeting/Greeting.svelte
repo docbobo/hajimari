@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
 
-    export let name: string;
+    let { name }: { name: string } = $props();
 
-    let now: Date = new Date();
+    let now: Date = $state(new Date());
 
-    let weekdays: string[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
-    let months: string[] = [
+    const weekdays: string[] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const months: string[] = [
         "JAN",
         "FEB",
         "MAR",
@@ -21,15 +21,10 @@
         "DEC",
     ];
 
-    $: day = weekdays[now.getDay()];
-    $: month = months[now.getMonth()];
-    $: date = now.getDate().toString();
-
-    $: {
-        if (date.length < 2) date = "0" + date;
-    }
-
-    $: greeting = greetingText(now.getHours(), name);
+    const day = $derived(weekdays[now.getDay()]);
+    const month = $derived(months[now.getMonth()]);
+    const date = $derived(String(now.getDate()).padStart(2, "0"));
+    const greeting = $derived(greetingText(now.getHours(), name));
 
     function greetingText(hours: number, name: string) {
         let greeting: string;

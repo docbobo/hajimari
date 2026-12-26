@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { api } from '$lib/api';
+import { api } from '#lib/api.ts';
 import type { PageLoad } from './$types';
 
 type Startpage = {
@@ -23,7 +23,13 @@ type Startpage = {
     showGlobalBookmarks: boolean;
     alwaysTargetBlank: boolean;
     defaultSearchProvider: string;
-    searchProviders: Array<Record<string, string>>;
+    searchProviders: Array<{
+        name: string;
+        token: string;
+        icon: string;
+        searchUrl?: string;
+        url: string;
+    }>;
     bookmarks: any;
 };
 
