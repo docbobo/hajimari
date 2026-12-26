@@ -188,7 +188,7 @@ Kubernetes: `>=1.16.0-0`
 | hajimari.namespaceSelector | object | `{"matchNames":["media"]}` | Namespace selector to use for discovering applications |
 | hajimari.title | string | `nil` | Override the title of the Hajimari pages |
 | image.pullPolicy | string | `"IfNotPresent"` | image pull policy |
-| image.repository | string | `"ghcr.io/toboshii/hajimari"` | image repository |
+| image.repository | string | `"ghcr.io/docbobo/hajimari"` | image repository |
 | image.tag | string | `"v0.3.1"` | image tag |
 | ingress.main | object | See values.yaml | Enable and configure ingress settings for the chart under this key. |
 | persistence | object | See values.yaml | Configure persistence settings for the chart under this key. |
