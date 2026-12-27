@@ -19,5 +19,5 @@ maintainers:
   email: docbobo@users.noreply.github.com
 dependencies:
 - name: common
-  version: 0.2.2
+  version: 5.5.0
   repository: https://bjw-s-labs.github.io/helm-charts
