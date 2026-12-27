@@ -7,7 +7,7 @@
 
     import { api } from "#lib/api.ts";
     import CodeMirror from "#lib/CodeMirror/CodeMirror.svelte";
-    import yaml from "js-yaml";
+    import { dump, load } from "js-yaml";
     import { scale, slide } from "svelte/transition";
     import ThemeSwitcher from "#lib/ThemeSwitcher/ThemeSwitcher.svelte";
 
@@ -24,7 +24,7 @@
     let showHelp = $state(false);
 
     onMount(async () => {
-        await editor?.set(yaml.dump(settings), "yaml");
+        await editor?.set(dump(settings), "yaml");
     });
 
     const close = () => onclose?.();
@@ -47,7 +47,7 @@
 
     async function handleSave(): Promise<void> {
         let method = slug ? "put" : "post";
-        let newSettings = yaml.load(editor.get());
+        let newSettings = load(editor.get());
         const response = await api(
             self.fetch,
             method,
@@ -68,7 +68,7 @@
     }
 
     function handleUpdateEditor() {
-        editor.update(yaml.dump(settings));
+        editor.update(dump(settings));
     }
 </script>
 

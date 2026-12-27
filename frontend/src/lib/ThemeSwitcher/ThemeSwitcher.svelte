@@ -3,7 +3,7 @@
     import { themes } from "#lib/stores.ts";
 
     import Icon from "@iconify/svelte";
-    import yaml from "js-yaml";
+    import { dump } from "js-yaml";
 
     let {
         settings,
@@ -44,7 +44,7 @@
         }
 
         applyTheme(theme);
-        onUpdateEditor?.(yaml.dump(settings));
+        onUpdateEditor?.(dump(settings));
     };
 
     const toggleMode = () => {
