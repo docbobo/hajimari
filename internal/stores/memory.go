@@ -71,14 +71,13 @@ var startpages = []*models.Startpage{
 	{ID: "Qq4EF6MaSKaYZpEldtLTn", Name: "Emily"},
 }
 
-var userStartpages = map[string]string{}
-
 type memoryStore struct {
 	StartpageStore
+	userStartpages map[string]string
 }
 
 func NewMemoryStore() StartpageStore {
-	return &memoryStore{}
+	return &memoryStore{userStartpages: map[string]string{}}
 }
 
 func (s *memoryStore) NewStartpage(startpage *models.Startpage) (string, error) {
@@ -121,13 +120,13 @@ func (s *memoryStore) RemoveStartpage(id string) (*models.Startpage, error) {
 }
 
 func (s *memoryStore) GetUserStartpage(username string) (string, error) {
-	if id, ok := userStartpages[username]; ok {
+	if id, ok := s.userStartpages[username]; ok {
 		return id, nil
 	}
 	return "", fmt.Errorf("no startpage mapped to user %q", username)
 }
 
 func (s *memoryStore) SetUserStartpage(username string, id string) error {
-	userStartpages[username] = id
+	s.userStartpages[username] = id
 	return nil
 }

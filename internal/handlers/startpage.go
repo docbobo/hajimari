@@ -160,6 +160,16 @@ func (sr *startpageResource) UpdateStartpage(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
+	// Saving an existing startpage claims it for the authenticated user, so
+	// pre-auth startpages become their root-URL page on first save.
+	if user := userFromRequest(r); user != nil {
+		if _, err := sr.service.GetUserStartpage(user.Username); err != nil {
+			if err := sr.service.SetUserStartpage(user.Username, startpage.ID); err != nil {
+				logger.Error("Error mapping startpage to user: ", err)
+			}
+		}
+	}
+
 	render.Render(w, r, NewStartpageResponse(startpage))
 }
 

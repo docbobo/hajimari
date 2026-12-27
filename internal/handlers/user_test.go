@@ -114,6 +114,63 @@ func TestFirstSavedStartpageBecomesUserDefault(t *testing.T) {
 	}
 }
 
+func TestUpdatingStartpageClaimsItForUser(t *testing.T) {
+	router := testRouter()
+
+	r := authedRequest("POST", "/startpage/")
+	r.Body = io.NopCloser(strings.NewReader(`{"name": "Boris' Page"}`))
+	r.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	router.ServeHTTP(w, r)
+	var created map[string]interface{}
+	if err := json.Unmarshal(w.Body.Bytes(), &created); err != nil {
+		t.Fatalf("POST: invalid JSON: %v", err)
+	}
+	firstID, _ := created["id"].(string)
+
+	// A second user saves their own startpage while boris is unmapped;
+	// updating it later (as alice) must not hijack boris' claim and vice versa.
+	r = authedRequest("POST", "/startpage/")
+	r.Header.Set("Remote-User", "alice")
+	r.Body = io.NopCloser(strings.NewReader(`{"name": "Alice' Page"}`))
+	r.Header.Set("Content-Type", "application/json")
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, r)
+	var created2 map[string]interface{}
+	if err := json.Unmarshal(w.Body.Bytes(), &created2); err != nil {
+		t.Fatalf("POST: invalid JSON: %v", err)
+	}
+	aliceID, _ := created2["id"].(string)
+
+	// Alice saved first: boris has no mapping yet. Updating boris' page
+	// claims it for boris.
+	r = authedRequest("PUT", "/startpage/"+firstID+"/")
+	r.Body = io.NopCloser(strings.NewReader(`{"name": "Boris' Page v2"}`))
+	r.Header.Set("Content-Type", "application/json")
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("PUT: status %d, body %s", w.Code, w.Body)
+	}
+
+	body := get(t, router, authedRequest("GET", "/startpage/"))
+	if body["id"] != firstID {
+		t.Errorf("expected boris' page %s at root after claim, got %v", firstID, body["id"])
+	}
+
+	// Boris' later update of alice's page must not overwrite boris' mapping.
+	r = authedRequest("PUT", "/startpage/"+aliceID+"/")
+	r.Body = io.NopCloser(strings.NewReader(`{"name": "Hijacked"}`))
+	r.Header.Set("Content-Type", "application/json")
+	w = httptest.NewRecorder()
+	router.ServeHTTP(w, r)
+
+	body = get(t, router, authedRequest("GET", "/startpage/"))
+	if body["id"] != firstID {
+		t.Errorf("boris' mapping must stay %s, got %v", firstID, body["id"])
+	}
+}
+
 func TestAnonymousRootStillServesDefaultStartpage(t *testing.T) {
 	body := get(t, testRouter(), httptest.NewRequest("GET", "/startpage/", nil))
 	if id, ok := body["id"]; ok && id != "" {
