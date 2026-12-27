@@ -28,7 +28,7 @@ jobs:
 
       - name: Fetch chart dependencies
         run: |
-          helm repo add bjw-s https://bjw-s.github.io/helm-charts
+          helm repo add bjw-s https://bjw-s-labs.github.io/helm-charts
           helm dependency update charts/hajimari
 
       - name: Run chart-releaser
