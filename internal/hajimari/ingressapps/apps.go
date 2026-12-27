@@ -60,6 +60,22 @@ func (al *List) Get() ([]models.AppGroup, error) {
 	return al.items, al.err
 }
 
+// AppsFromIngresses applies the enable/instance filters to the given ingresses
+// and converts them into app groups.
+func AppsFromIngresses(ingresses []v1.Ingress, appConfig config.Config, rsg util.ReplicaStatusGetter) []models.AppGroup {
+	filtered := make([]v1.Ingress, 0, len(ingresses))
+	for _, ingress := range ingresses {
+		if !byHajimariEnableAnnotation(ingress, appConfig) {
+			continue
+		}
+		if len(appConfig.InstanceName) != 0 && !byHajimariInstanceAnnotation(ingress, appConfig) {
+			continue
+		}
+		filtered = append(filtered, ingress)
+	}
+	return convertIngressesToHajimariApps(filtered, rsg)
+}
+
 func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStatusGetter) (appGroups []models.AppGroup) {
 	for _, ingress := range ingresses {
 		logger.Debugf("Found ingress with Name '%v' in Namespace '%v'", ingress.Name, ingress.Namespace)
@@ -91,6 +107,7 @@ func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStat
 					URL:         wrapper.GetURL(),
 					Info:        wrapper.GetInfo(),
 					TargetBlank: wrapper.GetTargetBlank(),
+					Groups:      wrapper.GetGroups(),
 					Replicas: models.ReplicaInfo{
 						Total:     replicaStatus.GetReplicas(),
 						Available: replicaStatus.GetAvailableReplicas(),
@@ -104,6 +121,7 @@ func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStat
 					URL:         wrapper.GetURL(),
 					TargetBlank: wrapper.GetTargetBlank(),
 					Info:        wrapper.GetInfo(),
+					Groups:      wrapper.GetGroups(),
 				})
 			}
 		}

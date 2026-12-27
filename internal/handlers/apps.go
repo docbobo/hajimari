@@ -34,13 +34,19 @@ func (rs *appResource) ListApps(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Collect Kubernetes apps
+	// Collect Kubernetes apps. Deep-copy: the AppGroup structs share their
+	// inner Apps backing arrays with the cache, and the merge below appends
+	// to them, which would otherwise write into the cache's arrays.
 
 	cachedKubeApps := rs.service.GetCachedKubeApps()
 
-	var kubeApps = make([]models.AppGroup, len(cachedKubeApps))
-
-	copy(kubeApps, cachedKubeApps)
+	kubeApps := make([]models.AppGroup, len(cachedKubeApps))
+	for i, group := range cachedKubeApps {
+		apps := make([]models.App, len(group.Apps))
+		copy(apps, group.Apps)
+		group.Apps = apps
+		kubeApps[i] = group
+	}
 
 	// Collect Custom apps
 
@@ -67,11 +73,62 @@ func (rs *appResource) ListApps(w http.ResponseWriter, r *http.Request) {
 
 	apps = append(kubeApps, customApps...)
 
+	user := userFromRequest(r)
+	total := 0
+	for _, group := range apps {
+		total += len(group.Apps)
+	}
+	apps = filterAppsByAudience(apps, user)
+	visible := 0
+	for _, group := range apps {
+		visible += len(group.Apps)
+	}
+	if user != nil {
+		logger.Debugf("apps: user %q groups=%q served %d/%d apps", user.Username, user.Groups, visible, total)
+	} else {
+		logger.Debugf("apps: anonymous request served %d/%d apps", visible, total)
+	}
+
 	if err := render.RenderList(w, r, NewAppListResponse(apps)); err != nil {
 		render.Render(w, r, ErrServerError(err))
 		return
 	}
 
+}
+
+// filterAppsByAudience keeps only the apps the caller may see: an app with no
+// Audience (declared groups) is public, otherwise the caller must belong to at
+// least one of the app's groups. Empty groups are dropped. Runs per request
+// because the kube app cache is shared across users.
+func filterAppsByAudience(appGroups []models.AppGroup, user *models.User) []models.AppGroup {
+	callerGroups := map[string]bool{}
+	if user != nil {
+		for _, group := range user.Groups {
+			callerGroups[group] = true
+		}
+	}
+
+	filtered := make([]models.AppGroup, 0, len(appGroups))
+	for _, appGroup := range appGroups {
+		var visible []models.App
+		for _, app := range appGroup.Apps {
+			if len(app.Groups) == 0 {
+				visible = append(visible, app)
+				continue
+			}
+			for _, allowed := range app.Groups {
+				if callerGroups[allowed] {
+					visible = append(visible, app)
+					break
+				}
+			}
+		}
+		if len(visible) > 0 {
+			appGroup.Apps = visible
+			filtered = append(filtered, appGroup)
+		}
+	}
+	return filtered
 }
 
 type AppResponse struct {

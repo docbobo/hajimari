@@ -18,7 +18,7 @@ type List struct {
 	dynClient dynamic.Interface
 }
 
-var appResource = schema.GroupVersionResource{
+var AppResource = schema.GroupVersionResource{
 	Group:    "hajimari.io",
 	Version:  "v1alpha1",
 	Resource: "applications",
@@ -37,7 +37,7 @@ func NewList(dynClient dynamic.Interface, appConfig config.Config, items ...unst
 func (il *List) Populate(namespaces ...string) *List {
 	for _, namespace := range namespaces {
 		apps, err := il.dynClient.
-			Resource(appResource).
+			Resource(AppResource).
 			Namespace(namespace).
 			List(context.Background(), metav1.ListOptions{})
 		if err != nil {

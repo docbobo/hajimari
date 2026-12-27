@@ -59,6 +59,12 @@ func (al *List) Get() ([]models.AppGroup, error) {
 	return al.items, al.err
 }
 
+// AppsFromObjects converts unstructured Hajimari Application objects into app
+// groups.
+func AppsFromObjects(apps []unstructured.Unstructured) []models.AppGroup {
+	return appsToHajimariApps(apps)
+}
+
 func appsToHajimariApps(apps []unstructured.Unstructured) (appGroups []models.AppGroup) {
 	for _, app := range apps {
 		name := app.GetName()
@@ -97,6 +103,7 @@ func appsToHajimariApps(apps []unstructured.Unstructured) (appGroups []models.Ap
 				URL:         wrapper.GetURL(),
 				TargetBlank: wrapper.GetTargetBlank(),
 				Info:        wrapper.GetInfo(),
+				Groups:      wrapper.GetGroups(),
 			})
 		}
 

@@ -19,4 +19,6 @@ const (
 	HajimariStatusCheckEnabledAnnotation = "hajimari.io/statusCheckEnabled"
 	// HajimariTargetBlankAnnotation boolean used for making links open in a new window.
 	HajimariTargetBlankAnnotation = "hajimari.io/targetBlank"
+	// HajimariGroupsAnnotation comma-separated list of groups allowed to see the app.
+	HajimariGroupsAnnotation = "hajimari.io/groups"
 )

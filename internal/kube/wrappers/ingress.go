@@ -76,6 +76,11 @@ func (iw *IngressWrapper) GetTargetBlank() bool {
 	return false
 }
 
+// GetGroups func extracts the comma-separated audience groups from the ingress
+func (iw *IngressWrapper) GetGroups() []string {
+	return utilStrings.SplitList(iw.GetAnnotationValue(annotations.HajimariGroupsAnnotation))
+}
+
 // GetURL func extracts url of the ingress wrapped by the object
 func (iw *IngressWrapper) GetURL() string {
 
