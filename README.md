@@ -31,13 +31,15 @@ Hajimari is a simplistically beautiful startpage designed to be the entrypoint f
 - Selectable themes and custom theme support
 - Automatic light/dark mode
 - Custom configuration overrides per user/browser
+- Personalized greeting and per-user startpages via authenticating reverse proxy headers (e.g. Authelia)
+- Restrict app visibility to user groups with `hajimari.io/audience`
 - Multiple instance support
 
 ## Installation
 
 ### Helm
 
-`helm repo add hajimari https://hajimari.io`
+`helm repo add hajimari https://docbobo.github.io/hajimari`
 
 `helm repo update`
 
@@ -83,6 +85,13 @@ Hajimari looks for specific annotations on [Ingresses](https://kubernetes.io/doc
 | `hajimari.io/url`         | A URL for the Hajimari app (This will override the ingress URL). It MUST begin with a scheme i.e., `http://` or `https://`                           | `false`  |
 | `hajimari.io/targetBlank` | Determines if links should open in new tabs/windows                                                                                                  | `false`  |
 | `hajimari.io/info`        | A short description of the Hajimari app                                                                                                              | `false`  |
+| `hajimari.io/audience`    | A comma separated list of user groups allowed to see this app. Apps without it are visible to everyone                                               | `false`  |
+
+Apps are discovered through Kubernetes informers, so annotation changes take effect on the next page load without restarting Hajimari.
+
+#### Restricting apps to user groups
+
+When Hajimari runs behind an authenticating reverse proxy (see [Authentication](#authentication)), an app can declare an *audience*: the set of user groups allowed to see it. Membership in any listed group grants visibility (OR); group names match exactly (case-sensitive) after trimming whitespace. Filtering happens server-side per request, so restricted apps and their URLs are never sent to unauthorized callers — including anonymous ones, who only see public apps.
 
 ### Config
 
@@ -110,6 +119,8 @@ Hajimari supports the following configuration options that can be modified by ei
 |    searchProviders    |                               A list of custom search providers                                | [[...](#default-search-providers)] | \[\][SearchProvider](#searchprovider) |
 |      customApps       |                      A list of custom apps to add to the discovered apps                       |                 []                 | \[\][AppGroup](#appgroup)             |
 |    globalBookmarks    |                                A list of bookmark groups to add                                |                 []                 | \[\][BookmarkGroup](#bookmarkgroup)   |
+|         auth          |                Trusted identity headers from an authenticating reverse proxy                 |         see below        | [Authentication](#authentication)       |
+|  cacheResyncSeconds   | Resync period (seconds) for the Kubernetes app cache. Updates are event-driven; this is only a safety net |                600                 | int                                     |
 
 ### HajimariApp objects
 
@@ -127,7 +138,10 @@ spec:
   url: https://github.com/toboshii/hajimari/issues
   info: Submit issue to this project
   targetBlank: true
+  audience: [devops]
 ```
+
+`spec.audience` works like the `hajimari.io/audience` annotation but takes a real list.
 
 #### NamespaceSelector
 
@@ -215,13 +229,14 @@ If you want to add any apps that are not exposed through ingresses or are extern
 
 Custom apps can be added by configuring a list of apps under an app group.
 
-| Field       | Description                         | Type   |
-|-------------|-------------------------------------|--------|
-| name        | Name of the custom app              | String |
-| icon        | Icon name or URL for the custom app | String |
-| url         | URL of the custom app               | String |
-| info        | Short description of the custom app | String |
-| targetBlank | Open app in a new window/tab        | Bool   |
+| Field       | Description                                                        | Type     |
+|-------------|--------------------------------------------------------------------|----------|
+| name        | Name of the custom app                                             | String   |
+| icon        | Icon name or URL for the custom app                                | String   |
+| url         | URL of the custom app                                              | String   |
+| info        | Short description of the custom app                                | String   |
+| targetBlank | Open app in a new window/tab                                       | Bool     |
+| audience    | User groups allowed to see this app (empty means visible to all)   | []String |
 
 #### BookmarkGroup
 
@@ -243,6 +258,24 @@ Bookmarks can be added by configuring a list of bookmarks under a group.
 | url         | URL of the bookmark               | String |
 | targetBlank | Open bookmark in a new window/tab | Bool   |
 
+### Authentication
+
+Hajimari has no login of its own. Instead, when served behind an authenticating reverse proxy (e.g. Authelia via nginx `auth_request` / Traefik `forwardAuth`), it reads identity from trusted headers the proxy injects:
+
+|      Field      |            Description            |     Default      |
+|:---------------:|:---------------------------------:|:----------------:|
+|      user       | Header carrying the username      |   `Remote-User`  |
+|      name       | Header carrying the display name  |   `Remote-Name`  |
+|      email      | Header carrying the email         |  `Remote-Email`  |
+|     groups      | Header carrying group memberships | `Remote-Groups`  |
+
+These live under `auth.headers` in the config (defaults shown above). This enables two things:
+
+- The greeting uses the authenticated user's display name (falling back to `name` when anonymous).
+- Saving a startpage claims it for your user: visiting the root URL then serves *your* page instead of the default one.
+
+> **Caution** — the proxy **must** strip client-supplied copies of these headers, and Hajimari **must not** be reachable except through the proxy — otherwise identity (and group membership) is trivially spoofable. Without the proxy, requests are anonymous: the greeting falls back to `name` and the root URL serves the default startpage.
+
 ### Search
 
 The search bar has a few functionalities:
@@ -261,7 +294,7 @@ Any `icon` field can be either an [Iconify](https://iconify.design/) supported i
 3. Click `Save` and you'll be redirected to your new custom page with a random ID on the URL. Set this page as your homepage/new tab page. For the best experience in Firefox I recommend the [New Tab Override](https://addons.mozilla.org/en-US/firefox/addon/new-tab-override/) extension; for Chrome [Custom New Tab URL](https://chrome.google.com/webstore/detail/custom-new-tab-url/mmjbdbjnoablegbkcklggeknkfcjkjia).
 4. You can make further modifications to this page at anytime under the hamburger menu.
 
-Please note there is no authentication. You might want to run this behind ingress with access restrictions.
+Please note Hajimari has no authentication of its own. When running behind an authenticating proxy, see [Authentication](#authentication) for the identity and audience features.
 
 ## Contributing
 
