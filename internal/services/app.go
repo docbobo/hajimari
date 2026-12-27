@@ -2,6 +2,7 @@ package services
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -164,6 +165,26 @@ func buildKubeApps(kubeClient kubernetes.Interface, ingressLister netlisters.Ing
 	if err != nil {
 		return nil, fmt.Errorf("listing ingresses: %w", err)
 	}
+	appObjects, err := appLister.List(labels.Everything())
+	if err != nil {
+		return nil, fmt.Errorf("listing applications: %w", err)
+	}
+
+	// Informer List order follows map iteration and is not stable across
+	// rebuilds; sort so app group ordering doesn't shuffle on every change.
+	sort.Slice(ingressObjects, func(i, j int) bool {
+		if ingressObjects[i].Namespace != ingressObjects[j].Namespace {
+			return ingressObjects[i].Namespace < ingressObjects[j].Namespace
+		}
+		return ingressObjects[i].Name < ingressObjects[j].Name
+	})
+	sort.Slice(appObjects, func(i, j int) bool {
+		if appObjects[i].GetNamespace() != appObjects[j].GetNamespace() {
+			return appObjects[i].GetNamespace() < appObjects[j].GetNamespace()
+		}
+		return appObjects[i].GetName() < appObjects[j].GetName()
+	})
+
 	ingresses := make([]networkingv1.Ingress, 0, len(ingressObjects))
 	for _, ingress := range ingressObjects {
 		if namespaceAllowed(ingress.Namespace) {
@@ -171,10 +192,6 @@ func buildKubeApps(kubeClient kubernetes.Interface, ingressLister netlisters.Ing
 		}
 	}
 
-	appObjects, err := appLister.List(labels.Everything())
-	if err != nil {
-		return nil, fmt.Errorf("listing applications: %w", err)
-	}
 	applications := make([]unstructured.Unstructured, 0, len(appObjects))
 	for _, app := range appObjects {
 		if namespaceAllowed(app.GetNamespace()) {
