@@ -14,6 +14,8 @@ type StartpageService interface {
 	GetStartpage(id string) (*models.Startpage, error)
 	UpdateStartpage(id string, startpage *models.Startpage) (*models.Startpage, error)
 	RemoveStartpage(id string) (*models.Startpage, error)
+	GetUserStartpage(username string) (string, error)
+	SetUserStartpage(username string, id string) error
 	ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage)
 }
 
@@ -53,6 +55,14 @@ func (s *startpageService) UpdateStartpage(id string, startpage *models.Startpag
 
 func (s *startpageService) RemoveStartpage(id string) (*models.Startpage, error) {
 	return s.store.RemoveStartpage(id)
+}
+
+func (s *startpageService) GetUserStartpage(username string) (string, error) {
+	return s.store.GetUserStartpage(username)
+}
+
+func (s *startpageService) SetUserStartpage(username string, id string) error {
+	return s.store.SetUserStartpage(username, id)
 }
 
 func (s *startpageService) ConvertConfigToStartpage(appConfig *config.Config, startpage *models.Startpage) {

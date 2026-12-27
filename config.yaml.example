@@ -7,6 +7,21 @@ namespaceSelector:
     - media
 name: You
 title: Hajimari
+# Resync period (seconds) for the Kubernetes informer cache. Updates are
+# event-driven; this is only a safety net.
+# cacheResyncSeconds: 600
+# Trusted identity headers injected by an authenticating reverse proxy
+# (e.g. Authelia via nginx auth_request / Traefik forwardAuth). The proxy
+# MUST strip client-supplied copies of these headers, and Hajimari MUST NOT
+# be reachable except through the proxy - otherwise identity is spoofable.
+# When the `user` header is absent, requests are anonymous: the greeting
+# falls back to `name` and the root URL serves the default startpage.
+# auth:
+#   headers:
+#     user: Remote-User
+#     name: Remote-Name
+#     email: Remote-Email
+#     groups: Remote-Groups
 lightTheme: gazette
 darkTheme: horizon
 customThemes:
@@ -62,6 +77,7 @@ customApps:
         url: 'https://example.com'
         icon: 'mdi:test-tube'
         info: This is a test app
+        # groups: [admins, devs]  # Audience: only visible to these groups (empty = public)
 globalBookmarks:
   - group: Communicate
     bookmarks:

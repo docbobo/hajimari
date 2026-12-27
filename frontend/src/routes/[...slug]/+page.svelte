@@ -93,7 +93,7 @@
 {/if}
 
 {#if data.startpage.showGreeting}
-	<Greeting name={data.startpage.name} />
+	<Greeting name={data.startpage.user?.displayName || data.startpage.name} />
 {/if}
 
 {#if data.startpage.showApps}

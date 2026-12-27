@@ -31,6 +31,12 @@ type Startpage = {
         url: string;
     }>;
     bookmarks: any;
+    user?: {
+        username: string;
+        displayName: string;
+        email: string;
+        groups: Array<string>;
+    };
 };
 
 export const load: PageLoad = async ({ fetch, params }) => {

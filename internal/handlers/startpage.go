@@ -82,8 +82,6 @@ func (sr *startpageResource) GetStartpage(w http.ResponseWriter, r *http.Request
 }
 
 func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.Request) {
-	startpage := models.Startpage{}
-
 	appConfig, err := config.GetConfig()
 	if err != nil {
 		logger.Error("Failed to read configuration for hajimari: ", err)
@@ -91,8 +89,22 @@ func (sr *startpageResource) GetDefaultStartpage(w http.ResponseWriter, r *http.
 		return
 	}
 
-	sr.service.ConvertConfigToStartpage(appConfig, &startpage)
+	// An authenticated user with a recorded mapping gets their own startpage
+	// at the root URL instead of the default one.
+	if user := userFromRequest(r); user != nil {
+		if id, err := sr.service.GetUserStartpage(user.Username); err == nil {
+			if startpage, err := sr.service.GetStartpage(id); err == nil {
+				sr.service.ConvertConfigToStartpage(appConfig, startpage)
+				if err := render.Render(w, r, NewStartpageResponse(startpage)); err != nil {
+					render.Render(w, r, ErrServerError(err))
+				}
+				return
+			}
+		}
+	}
 
+	startpage := models.Startpage{}
+	sr.service.ConvertConfigToStartpage(appConfig, &startpage)
 	startpage.Bookmarks = appConfig.GlobalBookmarks
 
 	if err := render.Render(w, r, NewStartpageResponse(&startpage)); err != nil {
@@ -110,10 +122,21 @@ func (sr *startpageResource) CreateStartpage(w http.ResponseWriter, r *http.Requ
 
 	startpage := data.Startpage
 
-	if _, err := sr.service.NewStartpage(startpage); err != nil {
+	id, err := sr.service.NewStartpage(startpage)
+	if err != nil {
 		logger.Error("Error writing startpage data: ", err)
 		render.Render(w, r, ErrServerError(err))
 		return
+	}
+
+	// Record the first startpage an authenticated user creates as the one
+	// they are served at the root URL.
+	if user := userFromRequest(r); user != nil {
+		if _, err := sr.service.GetUserStartpage(user.Username); err != nil {
+			if err := sr.service.SetUserStartpage(user.Username, id); err != nil {
+				logger.Error("Error mapping startpage to user: ", err)
+			}
+		}
 	}
 
 	render.Status(r, http.StatusCreated)
@@ -170,6 +193,10 @@ func (s *StartpageRequest) Bind(r *http.Request) error {
 
 type StartpageResponse struct {
 	*models.Startpage
+
+	// User is the authenticated user of the request, nil for anonymous
+	// requests. It is populated per request and never persisted.
+	User *models.User `json:"user,omitempty"`
 }
 
 func NewStartpageResponse(startpage *models.Startpage) *StartpageResponse {
@@ -179,5 +206,6 @@ func NewStartpageResponse(startpage *models.Startpage) *StartpageResponse {
 }
 
 func (rd *StartpageResponse) Render(w http.ResponseWriter, r *http.Request) error {
+	rd.User = userFromRequest(r)
 	return nil
 }

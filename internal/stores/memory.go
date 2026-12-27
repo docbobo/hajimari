@@ -2,6 +2,7 @@ package stores
 
 import (
 	"errors"
+	"fmt"
 
 	gonanoid "github.com/matoous/go-nanoid/v2"
 	"github.com/toboshii/hajimari/internal/models"
@@ -70,6 +71,8 @@ var startpages = []*models.Startpage{
 	{ID: "Qq4EF6MaSKaYZpEldtLTn", Name: "Emily"},
 }
 
+var userStartpages = map[string]string{}
+
 type memoryStore struct {
 	StartpageStore
 }
@@ -115,4 +118,16 @@ func (s *memoryStore) RemoveStartpage(id string) (*models.Startpage, error) {
 		}
 	}
 	return nil, errors.New("startpage not found")
+}
+
+func (s *memoryStore) GetUserStartpage(username string) (string, error) {
+	if id, ok := userStartpages[username]; ok {
+		return id, nil
+	}
+	return "", fmt.Errorf("no startpage mapped to user %q", username)
+}
+
+func (s *memoryStore) SetUserStartpage(username string, id string) error {
+	userStartpages[username] = id
+	return nil
 }

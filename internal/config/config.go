@@ -124,6 +124,11 @@ func SetDefaults() {
 		},
 	})
 	viper.SetDefault("GlobalBookmarks", []models.BookmarkGroup{})
+	viper.SetDefault("cacheResyncSeconds", 600)
+	viper.SetDefault("auth.headers.user", "Remote-User")
+	viper.SetDefault("auth.headers.name", "Remote-Name")
+	viper.SetDefault("auth.headers.email", "Remote-Email")
+	viper.SetDefault("auth.headers.groups", "Remote-Groups")
 }
 
 // GetConfig returns hajimari configuration
