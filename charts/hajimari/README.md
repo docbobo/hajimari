@@ -1,17 +1,17 @@
 # hajimari
 
-![Version: 2.0.2](https://img.shields.io/badge/Version-2.0.2-informational?style=flat-square) ![AppVersion: v0.3.1](https://img.shields.io/badge/AppVersion-v0.3.1-informational?style=flat-square)
+![Version: 2.2.0](https://img.shields.io/badge/Version-2.2.0-informational?style=flat-square) ![AppVersion: v0.4.0](https://img.shields.io/badge/AppVersion-v0.4.0-informational?style=flat-square)
 
 Hajimari is a beautiful & customizable browser startpage/dashboard with
 Kubernetes application discovery
 
-**Homepage:** <https://github.com/toboshii/hajimari/tree/master/charts/hajimari>
+**Homepage:** <https://github.com/docbobo/hajimari/tree/main/charts/hajimari>
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
-| toboshii | <toboshii@users.noreply.github.com> |  |
+| docbobo | <docbobo@users.noreply.github.com> |  |
 
 ## Example values to get started
 
@@ -163,7 +163,7 @@ persistence:
 
 ## Source Code
 
-* <https://github.com/toboshii/hajimari>
+* <https://github.com/docbobo/hajimari>
 
 ## Requirements
 
@@ -171,7 +171,7 @@ Kubernetes: `>=1.16.0-0`
 
 | Repository | Name | Version |
 |------------|------|---------|
-| https://bjw-s.github.io/helm-charts/ | common | 0.2.2 |
+| https://bjw-s-labs.github.io/helm-charts | common | 0.2.2 |
 
 ## Values
 
@@ -180,6 +180,7 @@ Kubernetes: `>=1.16.0-0`
 | env | object | See below | environment variables. |
 | env.TZ | string | `"UTC"` | Set the container timezone |
 | hajimari | object | See below | Configures Hajimari settings for this instance. |
+| hajimari.createCRAppSample | bool | `false` | Create sample Custom Resource Application |
 | hajimari.customApps | list | `[]` | Add custom applications to the discovered application list |
 | hajimari.defaultEnable | bool | `false` | Set to true to show all discovered applications by default. |
 | hajimari.globalBookmarks | list | `[]` | Set default bookmarks |
@@ -189,7 +190,7 @@ Kubernetes: `>=1.16.0-0`
 | hajimari.title | string | `nil` | Override the title of the Hajimari pages |
 | image.pullPolicy | string | `"IfNotPresent"` | image pull policy |
 | image.repository | string | `"ghcr.io/docbobo/hajimari"` | image repository |
-| image.tag | string | `"v0.3.1"` | image tag |
+| image.tag | string | `"v0.4.0"` | image tag |
 | ingress.main | object | See values.yaml | Enable and configure ingress settings for the chart under this key. |
 | persistence | object | See values.yaml | Configure persistence settings for the chart under this key. |
 | service | object | See values.yaml | Configures service settings for the chart. |
