@@ -18,66 +18,60 @@
     let darkMode = $state(false);
 
     onMount(() => {
-        darkMode =
-            window.matchMedia &&
-            window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-        const setValue = (property: string, value: string) => {
-            if (value) {
-                document.documentElement.style.setProperty(
-                    `--${property}`,
-                    value
-                );
-            }
-        };
-
-        const setTheme = (options: Record<string, string>) => {
-            for (let option of Object.keys(options)) {
-                const property = option;
-                const value = options[option];
-
-                setValue(property, value);
-            }
-        };
-
-        const dataThemeButtons = document.querySelectorAll("[data-theme]");
-
-        for (let i = 0; i < dataThemeButtons.length; i++) {
-            dataThemeButtons[i].addEventListener("click", () => {
-                const theme: string = (dataThemeButtons[i] as HTMLElement).dataset.theme!;
-
-                if (darkMode) {
-                    settings.darkTheme = theme;
-                } else {
-                    settings.lightTheme = theme;
-                }
-
-                let themeData = $themes.find((t) => t.name === theme);
-
-                setTheme({
-                    "color-background": themeData?.backgroundColor as string,
-                    "color-text-pri": themeData?.primaryColor as string,
-                    "color-text-acc": themeData?.accentColor as string,
-                });
-
-                onUpdateEditor?.(yaml.dump(settings));
-            });
-        }
+        darkMode = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
     });
+
+    const setValue = (property: string, value: string) => {
+        if (value) {
+            document.documentElement.style.setProperty(`--${property}`, value);
+        }
+    };
+
+    const applyTheme = (themeName: string) => {
+        const themeData = $themes.find((theme) => theme.name === themeName);
+        if (!themeData) return;
+
+        setValue("color-background", themeData.backgroundColor);
+        setValue("color-text-pri", themeData.primaryColor);
+        setValue("color-text-acc", themeData.accentColor);
+    };
+
+    const selectTheme = (theme: string) => {
+        if (darkMode) {
+            settings.darkTheme = theme;
+        } else {
+            settings.lightTheme = theme;
+        }
+
+        applyTheme(theme);
+        onUpdateEditor?.(yaml.dump(settings));
+    };
+
+    const toggleMode = () => {
+        darkMode = !darkMode;
+        const themeName = darkMode ? settings.darkTheme : settings.lightTheme;
+        if (themeName) {
+            applyTheme(themeName);
+        }
+    };
 </script>
 {#if showHelp}
     <span class="help">Setting theme for <b>{darkMode ? 'dark' : 'light'}</b> mode. Active mode will be chosen based on the browser's preference</span>
 {/if}
 <button
     class={darkMode ? "theme-mode dark" : "theme-mode"}
-    onclick={() => (darkMode = !darkMode)}
+    type="button"
+    aria-pressed={darkMode}
+    onclick={toggleMode}
     ><Icon icon="mdi:theme-light-dark" inline /> {darkMode ? 'dark' : 'light'}</button
 >
 <div class="theme-selector">
     {#each $themes as theme}
         <button
+            type="button"
             data-theme={theme.name}
             style="--color-background: {theme.backgroundColor}; --color-text-acc: {theme.accentColor}; --color-text-pri: {theme.primaryColor};"
+            onclick={() => selectTheme(theme.name)}
             >{theme.name}</button
         >
     {/each}
