@@ -107,7 +107,7 @@ func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStat
 					URL:         wrapper.GetURL(),
 					Info:        wrapper.GetInfo(),
 					TargetBlank: wrapper.GetTargetBlank(),
-					Groups:      wrapper.GetGroups(),
+					Audience:    wrapper.GetAudience(),
 					Replicas: models.ReplicaInfo{
 						Total:     replicaStatus.GetReplicas(),
 						Available: replicaStatus.GetAvailableReplicas(),
@@ -121,7 +121,7 @@ func convertIngressesToHajimariApps(ingresses []v1.Ingress, rsg util.ReplicaStat
 					URL:         wrapper.GetURL(),
 					TargetBlank: wrapper.GetTargetBlank(),
 					Info:        wrapper.GetInfo(),
-					Groups:      wrapper.GetGroups(),
+					Audience:    wrapper.GetAudience(),
 				})
 			}
 		}

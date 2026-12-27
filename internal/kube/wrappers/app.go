@@ -19,9 +19,9 @@ func NewAppWrapper(app *v1alpha1.Application) *AppWrapper {
 	}
 }
 
-// GetGroups func extracts the audience groups from the app
-func (aw *AppWrapper) GetGroups() []string {
-	return aw.app.Spec.Groups
+// GetAudience func extracts the audience groups from the app
+func (aw *AppWrapper) GetAudience() []string {
+	return aw.app.Spec.Audience
 }
 
 // GetName func extracts name of the app wrapped by the object

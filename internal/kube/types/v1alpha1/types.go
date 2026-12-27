@@ -18,7 +18,7 @@ type ApplicationSpec struct {
 	URL         string `json:"url"`
 	Info        string `json:"info,omitempty"`
 	TargetBlank bool     `json:"targetBlank,omitempty"`
-	Groups      []string `json:"groups,omitempty"`
+	Audience    []string `json:"audience,omitempty"`
 }
 
 type ApplicationList struct {

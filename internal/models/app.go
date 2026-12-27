@@ -7,7 +7,7 @@ type App struct {
 	Info        string      `json:"info"`
 	TargetBlank bool        `json:"targetBlank"`
 	Replicas    ReplicaInfo `json:"replicas"`
-	// Groups is the app's Audience: the groups allowed to see it. Empty means
+	// Audience is the set of groups allowed to see the app. Empty means
 	// public. Not exposed in API responses.
-	Groups []string `json:"-"`
+	Audience []string `json:"-"`
 }

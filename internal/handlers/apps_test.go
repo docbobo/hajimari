@@ -29,9 +29,9 @@ func sampleApps() []models.AppGroup {
 		{
 			Group: "Admin",
 			Apps: []models.App{
-				{Name: "ArgoCD", Groups: []string{"argocd_admins"}},
-				{Name: "Longhorn", Groups: []string{"longhorn-admins"}},
-				{Name: "Grafana", Groups: []string{"argocd_admins", "longhorn-admins"}},
+				{Name: "ArgoCD", Audience: []string{"argocd_admins"}},
+				{Name: "Longhorn", Audience: []string{"longhorn-admins"}},
+				{Name: "Grafana", Audience: []string{"argocd_admins", "longhorn-admins"}},
 			},
 		},
 		{
@@ -43,7 +43,7 @@ func sampleApps() []models.AppGroup {
 		{
 			Group: "Hidden",
 			Apps: []models.App{
-				{Name: "Vault", Groups: []string{"vault-admins"}},
+				{Name: "Vault", Audience: []string{"vault-admins"}},
 			},
 		},
 	}

@@ -96,10 +96,10 @@ func (rs *appResource) ListApps(w http.ResponseWriter, r *http.Request) {
 
 }
 
-// filterAppsByAudience keeps only the apps the caller may see: an app with no
-// Audience (declared groups) is public, otherwise the caller must belong to at
-// least one of the app's groups. Empty groups are dropped. Runs per request
-// because the kube app cache is shared across users.
+// filterAppsByAudience keeps only the apps the caller may see: an app with
+// no Audience is public, otherwise the caller must belong to at least one of
+// the app's audience groups. Empty display groups are dropped. Runs per
+// request because the kube app cache is shared across users.
 func filterAppsByAudience(appGroups []models.AppGroup, user *models.User) []models.AppGroup {
 	callerGroups := map[string]bool{}
 	if user != nil {
@@ -112,11 +112,11 @@ func filterAppsByAudience(appGroups []models.AppGroup, user *models.User) []mode
 	for _, appGroup := range appGroups {
 		var visible []models.App
 		for _, app := range appGroup.Apps {
-			if len(app.Groups) == 0 {
+			if len(app.Audience) == 0 {
 				visible = append(visible, app)
 				continue
 			}
-			for _, allowed := range app.Groups {
+			for _, allowed := range app.Audience {
 				if callerGroups[allowed] {
 					visible = append(visible, app)
 					break

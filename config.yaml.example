@@ -77,7 +77,7 @@ customApps:
         url: 'https://example.com'
         icon: 'mdi:test-tube'
         info: This is a test app
-        # groups: [admins, devs]  # Audience: only visible to these groups (empty = public)
+        # audience: [admins, devs]  # only visible to these groups (empty = public)
 globalBookmarks:
   - group: Communicate
     bookmarks:
