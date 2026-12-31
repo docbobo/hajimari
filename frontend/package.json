@@ -15,7 +15,7 @@
 	"devDependencies": {
 		"@iconify/svelte": "5.2.5",
 		"@sveltejs/adapter-static": "4.0.2",
-		"@sveltejs/kit": "3.7.0",
+		"@sveltejs/kit": "3.7.1",
 		"@sveltejs/ts-content-mapper": "0.2.2",
 		"@sveltejs/vite-plugin-svelte": "7.4.0",
 		"@types/js-yaml": "4.0.9",
